@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的存储 · Windows 桌面</title>
+<style>
+/* ========== 基础变量 ========== */
+:root{
+  --text:#1b1b1b; --text-2:#5c5c5c; --text-3:#8b8b8b;
+  --win-bg:rgba(248,248,248,.92);
+  --mica:rgba(246,246,248,.95);
+  --card:#ffffff; --card-hover:#fafafc;
+  --stroke:rgba(0,0,0,.08);
+  --accent:#0067c0; --accent-fg:#ffffff;
+  --hover:rgba(0,0,0,.055);
+  --shadow:0 28px 70px rgba(0,0,0,.30),0 4px 14px rgba(0,0,0,.16);
+  --taskbar:rgba(16,20,34,.62);
+}
+[data-theme="dark"]{
+  --text:#f2f2f2; --text-2:#bdbdbd; --text-3:#909090;
+  --win-bg:rgba(32,32,32,.92);
+  --mica:rgba(30,30,32,.95);
+  --card:#2c2c2e; --card-hover:#353537;
+  --stroke:rgba(255,255,255,.09);
+  --accent:#4cc2ff; --accent-fg:#04283d;
+  --hover:rgba(255,255,255,.08);
+  --shadow:0 28px 70px rgba(0,0,0,.62),0 4px 14px rgba(0,0,0,.4);
+  --taskbar:rgba(12,14,22,.7);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+  color:var(--text);background:#04070f;-webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit}
+svg{display:block}
+::selection{background:rgba(0,120,215,.3)}
+
+/* ========== 桌面与壁纸 ========== */
+#desktop{position:fixed;inset:0;overflow:hidden}
+#wallpaper{position:absolute;inset:0;overflow:hidden;background:#050b1f;transition:background .5s ease}
+#wallpaper::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(0,0,0,.35) 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.62;will-change:transform}
+.b1{width:54vmax;height:54vmax;left:-10vmax;top:-14vmax}
+.b2{width:46vmax;height:46vmax;right:-12vmax;bottom:-16vmax;opacity:.55}
+.b3{width:32vmax;height:32vmax;left:48%;top:50%;opacity:.3}
+#wallpaper[data-wp="bloom"]{background:linear-gradient(160deg,#081334,#050b1f 55%,#03060f)}
+#wallpaper[data-wp="bloom"] .b1{background:radial-gradient(circle at 35% 35%,#3a86ff,#0a2a8a 60%,transparent 72%)}
+#wallpaper[data-wp="bloom"] .b2{background:radial-gradient(circle at 55% 45%,#a24bff,#3a1180 60%,transparent 74%)}
+#wallpaper[data-wp="bloom"] .b3{background:radial-gradient(circle at 50% 50%,#39e6ff,#0a5a7a 58%,transparent 74%)}
+#wallpaper[data-wp="dawn"]{background:linear-gradient(160deg,#2b1436,#3d1b2b 50%,#140a18)}
+#wallpaper[data-wp="dawn"] .b1{background:radial-gradient(circle at 40% 40%,#ff9a5b,#b53a2a 60%,transparent 72%)}
+#wallpaper[data-wp="dawn"] .b2{background:radial-gradient(circle at 50% 50%,#ff5fa2,#7a1c56 60%,transparent 74%)}
+#wallpaper[data-wp="dawn"] .b3{background:radial-gradient(circle at 50% 50%,#ffd479,#8a5a12 58%,transparent 74%)}
+#wallpaper[data-wp="forest"]{background:linear-gradient(160deg,#04211c,#04140f 55%,#020a08)}
+#wallpaper[data-wp="forest"] .b1{background:radial-gradient(circle at 40% 40%,#2fd6a0,#0a5c46 60%,transparent 72%)}
+#wallpaper[data-wp="forest"] .b2{background:radial-gradient(circle at 50% 50%,#4aa8ff,#123a6b 60%,transparent 74%)}
+#wallpaper[data-wp="forest"] .b3{background:radial-gradient(circle at 50% 50%,#c6f25c,#3f5a10 58%,transparent 74%)}
+#wallpaper[data-wp="dusk"]{background:linear-gradient(160deg,#1a1038,#0d0a24 55%,#06040f)}
+#wallpaper[data-wp="dusk"] .b1{background:radial-gradient(circle at 40% 40%,#7c4dff,#33147a 60%,transparent 72%)}
+#wallpaper[data-wp="dusk"] .b2{background:radial-gradient(circle at 50% 50%,#ff5bd0,#6a1454 60%,transparent 74%)}
+#wallpaper[data-wp="dusk"] .b3{background:radial-gradient(circle at 50% 50%,#5bc8ff,#134a6b 58%,transparent 74%)}
+#wallpaper[data-wp="graphite"]{background:linear-gradient(160deg,#2b2f36,#191c21 55%,#0c0e11)}
+#wallpaper[data-wp="graphite"] .b1{background:radial-gradient(circle at 40% 40%,#8fa3bd,#2a3444 60%,transparent 72%)}
+#wallpaper[data-wp="graphite"] .b2{background:radial-gradient(circle at 50% 50%,#6b7686,#1f242c 60%,transparent 74%)}
+#wallpaper[data-wp="graphite"] .b3{background:radial-gradient(circle at 50% 50%,#c8d2de,#3c444f 58%,transparent 74%)}
+
+/* ========== 桌面图标 ========== */
+.desk-icons{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.dicon{
+  width:96px;padding:10px 4px 8px;border-radius:6px;display:flex;flex-direction:column;align-items:center;gap:7px;
+  color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.65);cursor:default;user-select:none;outline:none;
+  border:1px solid transparent;
+}
+.dicon:hover{background:rgba(255,255,255,.13)}
+.dicon.sel{background:rgba(0,120,215,.32);border-color:rgba(255,255,255,.35)}
+.dicon:focus-visible{border-color:rgba(255,255,255,.6)}
+.dicon .tile{width:44px;height:44px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.dicon span.lbl{font-size:12px;line-height:1.3;text-align:center;word-break:break-word}
+
+.tile{display:inline-grid;place-items:center;border-radius:7px;color:#fff;flex:0 0 auto}
+.tile svg{width:60%;height:60%}
+
+/* ========== 窗口 ========== */
+.win{
+  position:absolute;display:none;flex-direction:column;min-width:340px;min-height:240px;
+  background:var(--win-bg);border:1px solid var(--stroke);border-radius:9px;
+  box-shadow:var(--shadow);overflow:hidden;
+  -webkit-backdrop-filter:blur(40px) saturate(1.7);backdrop-filter:blur(40px) saturate(1.7);
+}
+.win.is-open{display:flex;animation:winPop .18s cubic-bezier(.2,.9,.3,1)}
+.win.is-min{display:none!important}
+.win.is-max{border-radius:0}
+.win.drop-file::before{content:"";position:absolute;inset:0;z-index:5;background:color-mix(in srgb,var(--win-bg) 72%,transparent);border-radius:inherit;pointer-events:none}
+.win.drop-file::after{content:"松开即可存入我的存储";position:absolute;inset:0;margin:auto;width:max-content;height:max-content;z-index:6;padding:14px 26px;border-radius:999px;background:var(--win-bg);border:1.5px dashed var(--accent);box-shadow:0 10px 26px rgba(0,0,0,.16);font-size:15px;font-weight:650;letter-spacing:.02em;color:var(--accent);pointer-events:none}
+@keyframes winPop{from{opacity:.4;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+.titlebar{height:38px;display:flex;align-items:center;gap:8px;padding-left:13px;flex:0 0 auto;user-select:none;cursor:default}
+.titlebar .t-ico{width:16px;height:16px;display:grid;place-items:center;flex:0 0 auto}
+.titlebar .t-title{flex:1;min-width:0;font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wctl{display:flex;flex:0 0 auto}
+.wctl button{width:46px;height:38px;border:0;background:transparent;display:grid;place-items:center;color:var(--text);cursor:default;transition:background .12s}
+.wctl button svg{width:10px;height:10px;stroke-width:1.3}
+.wctl button:hover{background:var(--hover)}
+.wctl button.close:hover{background:#c42b1c;color:#fff}
+.win-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.resizer{position:absolute;right:0;bottom:0;width:15px;height:15px;cursor:nwse-resize;z-index:3}
+.win.is-max .resizer{display:none}
+
+/* ========== 通用控件 ========== */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:5px;
+  border:1px solid var(--stroke);background:var(--card);font-size:12.5px;color:var(--text);cursor:default;
+  transition:background .12s,box-shadow .12s;white-space:nowrap;
+}
+.btn:hover{background:var(--card-hover);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent;font-weight:600}
+.btn.primary:hover{filter:brightness(1.06);background:var(--accent)}
+.btn.danger{color:#c42b1c}
+[data-theme="dark"] .btn.danger{color:#ff8f84}
+.btn svg{width:14px;height:14px}
+.btn.icon{width:30px;padding:0;justify-content:center}
+.icon-btn{width:30px;height:30px;border:0;background:transparent;border-radius:5px;display:grid;place-items:center;cursor:default;color:var(--text-2)}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn svg{width:15px;height:15px}
+.input{width:100%;height:32px;padding:0 10px;border:1px solid var(--stroke);border-radius:5px;background:var(--card);color:var(--text);font:inherit;font-size:13px;outline:none}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+textarea.input{height:auto;padding:9px 10px;resize:vertical;line-height:1.6;font-size:13px}
+
+/* ========== 我的存储 ========== */
+.store{display:grid;grid-template-columns:192px minmax(0,1fr);height:100%;min-height:0}
+.side{border-right:1px solid var(--stroke);padding:8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.side h4{margin:12px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.05em;color:var(--text-3)}
+.nav{position:relative;display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:6px;background:none;border:0;width:100%;text-align:left;font-size:13px;color:var(--text-2);cursor:default}
+.nav:hover{background:var(--hover)}
+.nav.on{background:var(--hover);color:var(--text);font-weight:600}
+.nav.on::before{content:"";position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:3px;height:15px;border-radius:2px;background:var(--accent)}
+.nav svg{width:16px;height:16px;flex:0 0 auto;opacity:.85}
+.nav .count{margin-left:auto;font-size:11px;color:var(--text-3);font-weight:400}
+.store-main{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.toolbar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--stroke);flex:0 0 auto;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:6px;flex:1;min-width:130px;max-width:340px;height:30px;padding:0 9px;border:1px solid var(--stroke);border-radius:5px;background:var(--card)}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.search svg{width:14px;height:14px;color:var(--text-3);flex:0 0 auto}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:12.5px;color:var(--text)}
+.sel{height:30px;border:1px solid var(--stroke);border-radius:5px;background:var(--card);color:var(--text);font:inherit;font-size:12.5px;padding:0 6px;outline:none}
+.tb-spacer{flex:1}
+.cards{flex:1;min-height:0;overflow:auto;padding:13px;display:grid;gap:11px;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));align-content:start}
+.cards.list{grid-template-columns:1fr}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px;min-height:126px;background:var(--card);border:1px solid var(--stroke);border-radius:8px;cursor:default;outline:none;transition:box-shadow .15s,transform .15s,border-color .15s}
+.card:hover{box-shadow:0 8px 22px rgba(0,0,0,.1);transform:translateY(-1px)}
+.card:focus-visible{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.c-top{display:flex;align-items:flex-start;gap:8px}
+.c-ico{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;flex:0 0 auto;color:#fff}
+.c-ico svg{width:62%;height:62%}
+.c-name{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.c-desc{font-size:12px;line-height:1.55;color:var(--text-2);flex:1;min-height:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:pre-wrap}
+.c-desc.link{color:var(--accent);word-break:break-all;white-space:normal}
+.c-desc.path{font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:11.5px;color:var(--text-2);word-break:break-all;white-space:normal}
+.thumb{flex:1;min-height:0;border-radius:6px;overflow:hidden;background:rgba(0,0,0,.05);display:flex}
+.thumb img{width:100%;height:96px;object-fit:cover;display:block}
+.c-tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:10.5px;padding:2px 6px;border-radius:4px;background:var(--hover);color:var(--text-2)}
+.c-foot{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-3)}
+.c-foot .dotsep{width:2px;height:2px;border-radius:50%;background:currentColor;opacity:.6}
+.cards.list .card{flex-direction:row;align-items:center;min-height:62px;gap:12px}
+.cards.list .c-top{flex:1;align-items:center}
+.cards.list .c-desc{flex:2;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis}
+.cards.list .thumb{display:none}
+.cards.list .c-tags{display:none}
+.empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:50px 20px;color:var(--text-3);text-align:center}
+.empty svg{width:44px;height:44px;opacity:.35}
+.empty strong{font-size:14px;color:var(--text-2);font-weight:600}
+.empty span{font-size:12px;line-height:1.6;max-width:320px}
+
+/* ========== 抽屉（详情 / 编辑器） ========== */
+.drawer{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:var(--mica);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);transform:translateX(101%);transition:transform .24s cubic-bezier(.3,.8,.3,1);visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+.d-head{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 8px;border-bottom:1px solid var(--stroke);flex:0 0 auto}
+.d-head .d-t{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-actions{display:flex;gap:6px;flex:0 0 auto}
+.d-body{flex:1;min-height:0;overflow:auto;padding:16px 18px 26px}
+.d-body.form{padding:14px 18px 22px;display:flex;flex-direction:column;gap:8px}
+.label{font-size:11.5px;font-weight:600;color:var(--text-3);margin-top:6px;letter-spacing:.03em}
+.types{display:flex;gap:6px;flex-wrap:wrap}
+.types button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--stroke);background:var(--card);border-radius:5px;font-size:12.5px;color:var(--text-2);cursor:default}
+.types button svg{width:14px;height:14px}
+.types button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
+.detail-title{font-size:19px;font-weight:650;line-height:1.35;margin:0 0 6px;word-break:break-word}
+.detail-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--text-3);margin-bottom:14px}
+.detail-text{font-size:13.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word;color:var(--text)}
+.detail-text.code{font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:12.5px;background:var(--card);border:1px solid var(--stroke);border-radius:6px;padding:12px;line-height:1.7;overflow:auto}
+.detail-img{max-width:100%;border-radius:8px;border:1px solid var(--stroke);display:block}
+.detail-link{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--stroke);border-radius:6px;background:var(--card);font-size:12.5px;color:var(--accent);word-break:break-all}
+.detail-link .path{font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:12px;line-height:1.6}
+.drop{border:1.5px dashed var(--stroke);border-radius:7px;padding:18px;text-align:center;font-size:12.5px;color:var(--text-3);background:var(--card);cursor:pointer}
+.drop:hover{border-color:var(--accent);color:var(--accent)}
+.drop.has{padding:8px;border-style:solid}
+.drop img{max-width:100%;max-height:160px;border-radius:5px;display:block;margin:0 auto}
+.drop .drop-tip{display:block;margin-top:8px;font-size:11px;color:var(--text-3)}
+.drop.over{border-color:var(--accent);background:var(--hover);color:var(--accent)}
+.file-drop{padding:22px 18px;background:color-mix(in srgb,var(--accent) 4%,var(--card))}
+.file-drop .drop-ico{display:flex;justify-content:center;margin-bottom:7px;color:var(--accent);opacity:.85}
+.file-drop.has{border-style:solid;border-color:var(--accent);color:var(--text-2)}
+.file-meta{flex:1;min-height:0;display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:var(--text-3);line-height:1.8}
+.ext-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;padding:1px 5px;border-radius:4px;background:var(--hover);border:1px solid var(--stroke);color:var(--text-2);flex:none}
+.drop-file{display:flex;gap:8px;align-items:center}
+
+/* ========== 设置 ========== */
+.settings{padding:16px 20px 24px;overflow:auto;height:100%}
+.settings h3{font-size:13px;font-weight:650;margin:18px 0 8px}
+.settings h3:first-child{margin-top:0}
+.hint{font-size:11.5px;color:var(--text-3);line-height:1.7;margin:0 0 10px}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sw{position:relative;height:54px;border-radius:7px;border:2px solid transparent;cursor:default;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.sw.on{border-color:var(--accent)}
+.sw.on::after{content:"";position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--accent)}
+.sw[data-wp="bloom"]{background:linear-gradient(140deg,#3a86ff,#a24bff 55%,#0a1440)}
+.sw[data-wp="dawn"]{background:linear-gradient(140deg,#ff9a5b,#ff5fa2 55%,#3d1b2b)}
+.sw[data-wp="forest"]{background:linear-gradient(140deg,#2fd6a0,#4aa8ff 55%,#04211c)}
+.sw[data-wp="dusk"]{background:linear-gradient(140deg,#7c4dff,#ff5bd0 55%,#0d0a24)}
+.sw[data-wp="graphite"]{background:linear-gradient(140deg,#9aa7b8,#5a6472 55%,#191c21)}
+.seg{display:inline-flex;border:1px solid var(--stroke);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:7px 16px;font-size:12.5px;color:var(--text-2);cursor:default}
+.seg button.on{background:var(--accent);color:var(--accent-fg);font-weight:600}
+.storage{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.bar{height:6px;border-radius:3px;background:var(--hover);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.stat{background:var(--card);border:1px solid var(--stroke);border-radius:7px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.stat b{font-size:17px;font-weight:650}
+.stat span{font-size:11px;color:var(--text-3)}
+
+/* ========== 任务栏 ========== */
+.taskbar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:900;
+  height:48px;display:flex;align-items:center;gap:3px;padding:0 8px;border-radius:12px;
+  background:var(--taskbar);border:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(34px) saturate(1.8);backdrop-filter:blur(34px) saturate(1.8);
+  box-shadow:0 10px 34px rgba(0,0,0,.35);color:#fff;user-select:none}
+.tb-app{position:relative;width:40px;height:40px;border:0;background:transparent;border-radius:8px;display:grid;place-items:center;cursor:default;transition:background .12s,transform .12s;color:#fff}
+.tb-app:hover{background:rgba(255,255,255,.16)}
+.tb-app:active{transform:scale(.94)}
+.tb-app .tile{width:26px;height:26px;border-radius:7px}
+.tb-app .dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#8ecbff;opacity:0;transition:opacity .15s,width .15s}
+.tb-app.on .dot{opacity:1}
+.tb-app.active .dot{width:14px;border-radius:3px;background:#4cc2ff}
+.tb-start{width:42px;height:42px;border:0;background:transparent;border-radius:9px;display:grid;place-items:center;cursor:default}
+.tb-start:hover{background:rgba(255,255,255,.16)}
+.tb-start svg{width:20px;height:20px}
+.tb-sep{width:1px;height:20px;background:rgba(255,255,255,.18);margin:0 4px}
+.tray{display:flex;align-items:center;gap:8px;padding:0 8px 0 4px;font-size:11.5px;line-height:1.25;margin-left:6px}
+.tray .t-icons{display:flex;gap:6px;opacity:.85}
+.tray svg{width:13px;height:13px}
+.tray .t-time{text-align:right;font-variant-numeric:tabular-nums}
+.tray .t-time b{font-weight:500;font-size:12px;display:block}
+.tray .t-time span{opacity:.8;font-size:10.5px}
+
+/* ========== 开始菜单 ========== */
+.start{position:absolute;left:50%;bottom:64px;z-index:950;width:540px;max-width:calc(100vw - 24px);
+  transform:translateX(-50%) translateY(10px) scale(.99);opacity:0;pointer-events:none;
+  background:var(--mica);border:1px solid var(--stroke);border-radius:10px;box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(42px) saturate(1.8);backdrop-filter:blur(42px) saturate(1.8);
+  padding:16px 18px 12px;transition:opacity .16s,transform .16s}
+.start.on{opacity:1;transform:translateX(-50%) translateY(0) scale(1);pointer-events:auto}
+.start .s-search{display:flex;align-items:center;gap:8px;height:34px;padding:0 11px;border:1px solid var(--stroke);border-radius:18px;background:var(--card);margin-bottom:14px}
+.start .s-search svg{width:14px;height:14px;color:var(--text-3)}
+.start .s-search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:12.5px;color:var(--text)}
+.start .s-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.start .s-head span{font-size:12px;font-weight:650}
+.start .s-head button{border:0;background:none;font-size:11.5px;color:var(--text-3);cursor:default;padding:3px 6px;border-radius:4px}
+.start .s-head button:hover{background:var(--hover)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;min-height:96px}
+.tile-btn{border:0;background:transparent;border-radius:7px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:default;color:var(--text)}
+.tile-btn:hover{background:var(--hover)}
+.tile-btn .tile{width:32px;height:32px;border-radius:8px}
+.tile-btn span{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.start-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--stroke)}
+.user{display:flex;align-items:center;gap:9px;border:0;background:transparent;border-radius:6px;padding:5px 8px;cursor:pointer;color:var(--text)}
+.user .u-lock{display:flex;margin-left:1px;color:var(--text-3);opacity:0;transition:opacity .15s}
+.user:hover .u-lock{opacity:1}
+.user:hover{background:var(--hover)}
+.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#5b9bff,#a24bff);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+.power{width:32px;height:32px;border:0;background:transparent;border-radius:6px;display:grid;place-items:center;color:var(--text);cursor:default}
+.power:hover{background:var(--hover)}
+.power svg{width:16px;height:16px}
+
+/* ========== 右键菜单 / 提示 / 对话框 ========== */
+.ctx{position:absolute;z-index:1000;min-width:196px;padding:5px;display:none;
+  background:var(--mica);border:1px solid var(--stroke);border-radius:8px;box-shadow:0 14px 44px rgba(0,0,0,.3);
+  -webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.ctx.on{display:block;animation:winPop .12s ease}
+.ctx button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:transparent;border-radius:5px;font-size:12.5px;color:var(--text);cursor:default;text-align:left}
+.ctx button:hover{background:var(--hover)}
+.ctx button svg{width:15px;height:15px;color:var(--text-2);flex:0 0 auto}
+.ctx hr{border:0;border-top:1px solid var(--stroke);margin:4px 6px}
+
+.toast{position:absolute;left:50%;bottom:74px;z-index:1100;transform:translate(-50%,14px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:20px;font-size:12.5px;color:#fff;
+  background:rgba(28,30,36,.93);box-shadow:0 10px 30px rgba(0,0,0,.35);transition:opacity .2s,transform .2s;max-width:80vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:14px;height:14px;flex:0 0 auto}
+
+.overlay{position:absolute;inset:0;z-index:1200;background:rgba(0,0,0,.42);display:none;place-items:center;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.overlay.on{display:grid}
+.dialog{width:380px;max-width:calc(100vw - 40px);background:var(--mica);border:1px solid var(--stroke);border-radius:9px;padding:20px 22px 16px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.dialog h3{margin:0 0 8px;font-size:15px}
+.dialog p{margin:0 0 18px;font-size:12.5px;line-height:1.7;color:var(--text-2)}
+.dlg-btns{display:flex;justify-content:flex-end;gap:8px}
+
+/* ========== 启动画面 ========== */
+#boot{position:fixed;inset:0;z-index:2000;background:#03060f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .5s;color:#fff}
+#boot.gone{opacity:0;pointer-events:none}
+#boot .logo{width:64px;height:64px;opacity:.95}
+#boot .ring{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.18);border-top-color:#8ecbff;animation:spin 1s linear infinite}
+#boot .txt{font-size:11.5px;letter-spacing:.12em;color:rgba(255,255,255,.55)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ========== 登录锁屏 ========== */
+.lock{position:fixed;inset:0;z-index:1900;display:none;align-items:center;justify-content:center;
+  background:rgba(12,18,32,.5);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}
+.lock.on{display:flex;animation:lockIn .28s ease-out}
+@keyframes lockIn{from{opacity:0}to{opacity:1}}
+.lock-box{width:326px;max-width:calc(100vw - 40px);padding:26px 26px 20px;border-radius:14px;text-align:center;
+  background:var(--mica);border:1px solid var(--stroke);box-shadow:0 24px 60px rgba(0,0,0,.28);color:var(--text)}
+.lock-avatar{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+  font-size:24px;font-weight:600;color:#fff;background:linear-gradient(135deg,#4f8cf7,#7b5cf5);box-shadow:0 8px 20px rgba(79,140,247,.35)}
+.lock-user{font-size:17px;font-weight:600;letter-spacing:.01em}
+.lock-sub{margin:5px 0 16px;font-size:12px;color:var(--text-3)}
+.lock-form{display:flex;flex-direction:column;gap:9px}
+.lock-input{height:36px;padding:0 11px;border-radius:7px;border:1px solid var(--stroke);background:var(--card);
+  color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+.lock-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.lock-err{min-height:15px;font-size:11.5px;color:#dc2626;text-align:left;padding-left:2px}
+.lock-btn{height:38px;margin-top:2px;border:0;border-radius:7px;cursor:pointer;font-size:13.5px;font-weight:600;
+  color:#fff;background:var(--accent);font-family:inherit;transition:filter .15s}
+.lock-btn:hover{filter:brightness(1.07)}
+.lock-btn:active{filter:brightness(.94)}
+.lock-foot{margin-top:14px;font-size:11px;line-height:1.65;color:var(--text-3);text-align:left}
+.lock-box.shake{animation:shake .32s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+/* ========== 响应式 ========== */
+@media (max-width:820px){
+  .store{grid-template-columns:1fr}
+  .side{display:none}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .start{width:calc(100vw - 16px);padding:14px 14px 10px}
+  .taskbar{height:44px;bottom:6px}
+  .tray .t-icons{display:none}
+  .dicon{width:80px}
+  .dicon .tile{width:38px;height:38px}
+}
+</style>
+</head>
+<body>
+
+<div id="desktop">
+  <div id="wallpaper" data-wp="bloom">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+
+  <div class="desk-icons" id="deskIcons"></div>
+
+  <!-- ===== 窗口：我的存储 ===== -->
+  <section class="win" id="win-store" aria-label="我的存储">
+    <div class="titlebar">
+      <span class="t-ico" id="storeTico"></span>
+      <span class="t-title">我的存储</span>
+      <div class="wctl">
+        <button data-act="min" title="最小化"></button>
+        <button data-act="max" title="最大化"></button>
+        <button class="close" data-act="close" title="关闭"></button>
+      </div>
+    </div>
+    <div class="win-body">
+      <div class="store">
+        <aside class="side" id="side"></aside>
+        <div class="store-main" id="storeMain">
+          <div class="toolbar">
+            <label class="search">
+              <span id="searchIco"></span>
+              <input id="q" type="text" placeholder="搜索名称、内容或标签" autocomplete="off">
+            </label>
+            <span class="tb-spacer"></span>
+            <button class="btn icon" id="btnView" title="切换视图"></button>
+            <select class="sel" id="sort" title="排序">
+              <option value="updated">最近更新</option>
+              <option value="created">创建时间</option>
+              <option value="name">名称</option>
+            </select>
+            <button class="btn primary" id="btnNew"><span>新建</span></button>
+          </div>
+          <div class="cards" id="cards"></div>
+
+          <!-- 详情抽屉 -->
+          <div class="drawer" id="detail">
+            <div class="d-head">
+              <button class="icon-btn" data-close="detail" title="返回"></button>
+              <span class="d-t" id="dTitle">详情</span>
+              <div class="d-actions" id="dActions"></div>
+            </div>
+            <div class="d-body" id="dBody"></div>
+          </div>
+
+          <!-- 编辑器抽屉 -->
+          <div class="drawer" id="editor">
+            <div class="d-head">
+              <button class="icon-btn" data-close="editor" title="返回"></button>
+              <span class="d-t" id="eTitle">新建内容</span>
+              <div class="d-actions">
+                <button class="btn" data-close="editor"><span>取消</span></button>
+                <button class="btn primary" id="edSave"><span>保存</span></button>
+              </div>
+            </div>
+            <div class="d-body form">
+              <div class="label">类型</div>
+              <div class="types" id="edTypes"></div>
+              <div class="label">标题</div>
+              <input class="input" id="edName" maxlength="60" placeholder="给这条内容起个名字">
+              <div id="grpContent">
+                <div class="label">内容</div>
+                <textarea class="input" id="edContent" rows="7" placeholder="文字、备忘、账号提示、代码都可以"></textarea>
+              </div>
+              <div id="grpUrl" hidden>
+                <div class="label">链接地址</div>
+                <input class="input" id="edUrl" placeholder="https://">
+              </div>
+              <div id="grpPath" hidden>
+                <div class="label">程序路径</div>
+                <input class="input" id="edPath" placeholder="C:\Program Files\App\app.exe">
+                <p class="hint" style="margin:7px 0 0">浏览器不能直接运行 exe。保存后点「启动」会下载一个 .cmd 启动脚本，双击即可打开这个程序。</p>
+              </div>
+              <div id="grpArgs" hidden>
+                <div class="label">启动参数（可选）</div>
+                <input class="input" id="edArgs" placeholder="一般留空；需要时填，如 --profile">
+              </div>
+              <div id="grpImage" hidden>
+                <div class="label">图片</div>
+                <div class="drop" id="edDrop">
+                  <input type="file" id="edFile" accept="image/*" hidden>
+                  <span>点击选择，或把图片拖进来（不超过 1.2MB）</span>
+                </div>
+              </div>
+              <div id="grpFile" hidden>
+                <div class="label">文件</div>
+                <div class="drop file-drop" id="edFDrop">
+                  <span class="drop-ico" id="edFIco"></span>
+                  <input type="file" id="edFInput" hidden>
+                  <span id="edFTip">点击选择任意格式的文件，或直接拖进来（支持多选）</span>
+                </div>
+                <p class="hint" style="margin:7px 0 0">文件本体存进浏览器的 IndexedDB，容量远大于普通存储；需要时在详情页点「下载」取回。</p>
+              </div>
+              <div class="label">标签</div>
+              <input class="input" id="edTags" placeholder="用逗号分隔，例如：工作, 常用">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="resizer"></div>
+  </section>
+
+  <!-- ===== 开始菜单 ===== -->
+  <div class="start" id="start">
+    <div class="s-search">
+      <span id="sSearchIco"></span>
+      <input id="sQ" placeholder="搜索应用" autocomplete="off">
+    </div>
+    <div class="s-head"><span>已固定</span><button id="sAll">全部应用 ›</button></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="start-foot">
+      <button class="user" id="btnUser" title="锁定"><span class="avatar" id="userAvatar">U</span><span id="userLabel">本地用户</span><span class="u-lock" id="userLock"></span></button>
+      <button class="power" id="btnPower" title="电源"></button>
+    </div>
+  </div>
+
+  <!-- ===== 任务栏 ===== -->
+  <div class="taskbar" id="taskbar">
+    <button class="tb-start" id="btnStart" title="开始"></button>
+    <div class="tb-sep"></div>
+    <div class="tb-apps" id="tbApps" style="display:flex;gap:3px"></div>
+    <div class="tb-sep"></div>
+    <div class="tray">
+      <div class="t-icons" id="trayIcons"></div>
+      <div class="t-time"><b id="clockTime">--:--</b><span id="clockDate">----/--/--</span></div>
+    </div>
+  </div>
+
+  <div class="ctx" id="ctx"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="overlay" id="overlay">
+    <div class="dialog">
+      <h3 id="dlgTitle">确认</h3>
+      <p id="dlgMsg"></p>
+      <div class="dlg-btns">
+        <button class="btn" id="dlgCancel"><span>取消</span></button>
+        <button class="btn primary" id="dlgOk"><span>确定</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="boot">
+  <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="#f25022"/><rect x="13" y="1" width="10" height="10" fill="#7fba00"/><rect x="1" y="13" width="10" height="10" fill="#00a4ef"/><rect x="13" y="13" width="10" height="10" fill="#ffb900"/></svg>
+  <div class="ring"></div>
+  <div class="txt">正在启动</div>
+</div>
+
+<!-- ===== 登录锁屏 ===== -->
+<div class="lock" id="lock" aria-label="登录">
+  <div class="lock-box">
+    <div class="lock-avatar" id="lockAvatar">A</div>
+    <div class="lock-user" id="lockName">AK</div>
+    <div class="lock-sub" id="lockSub">输入密码登录</div>
+    <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
+      <input class="lock-input" id="lockPass" type="password" placeholder="密码" autocomplete="current-password" spellcheck="false">
+      <div class="lock-err" id="lockErr"></div>
+      <button class="lock-btn" id="lockBtn" type="submit">登录</button>
+    </form>
+    <div class="lock-foot" id="lockFoot">此站点只允许 AK 一个账号登录。</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   0. 图标与工具
+   ============================================================ */
+const svg = (p, w = 24) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="' + w + '" height="' + w + '">' + p + '</svg>';
+
+const I = {
+  folder: svg('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.1l1.7 2h8.2A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5Z"/>'),
+  note: svg('<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>'),
+  trash: svg('<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 12.5h9L17.5 7"/><path d="M10 11v5M14 11v5"/>'),
+  search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  grid: svg('<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/>'),
+  list: svg('<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4.2" cy="6" r="1.1"/><circle cx="4.2" cy="12" r="1.1"/><circle cx="4.2" cy="18" r="1.1"/>'),
+  link: svg('<path d="M10.5 13.5a4.5 4.5 0 0 0 6.4 0l2-2a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-2 2a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/>'),
+  image: svg('<rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="m4 17 4.8-4.8 3.7 3.7 3-3L20 17"/>'),
+  code: svg('<path d="m9 8-5 4 5 4M15 8l5 4-5 4"/>'),
+  apps: svg('<rect x="3" y="4" width="18" height="16" rx="2.2"/><path d="M3 9h18"/><circle cx="6.2" cy="6.6" r=".8"/><circle cx="8.8" cy="6.6" r=".8"/><path d="M8 13h8"/>'),
+  file: svg('<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9.5 12h5M9.5 15.5h3"/>'),
+  play: svg('<path d="M8.5 5.8v12.4L18.5 12Z"/>'),
+  terminal: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 2.5 2L7 14"/><path d="M12.5 14H17"/>'),
+  close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  min: svg('<path d="M5 12h14"/>'),
+  max: svg('<rect x="5.5" y="5.5" width="13" height="13" rx="1"/>'),
+  restore: svg('<rect x="3.5" y="8" width="11" height="11" rx="1.4"/><path d="M8 8V5.5A1.5 1.5 0 0 1 9.5 4h9A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H16"/>'),
+  copy: svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/>'),
+  edit: svg('<path d="M4 20h4L20 8l-4-4L4 16Z"/><path d="m14.5 5.5 4 4"/>'),
+  ext: svg('<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>'),
+  check: svg('<path d="m5 12.5 4.5 4.5L19 6.5"/>'),
+  power: svg('<path d="M12 3.5v8"/><path d="M6.8 6.8a7.5 7.5 0 1 0 10.4 0"/>'),
+  lock: svg('<rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
+  download: svg('<path d="M12 4v11.5"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4.5 20h15"/>'),
+  upload: svg('<path d="M12 20V8.5"/><path d="m7.5 13 4.5-4.5 4.5 4.5"/><path d="M4.5 4h15"/>'),
+  wifi: svg('<path d="M4.5 11.5a11 11 0 0 1 15 0"/><path d="M8 15a6.4 6.4 0 0 1 8 0"/><circle cx="12" cy="18.5" r="1"/>'),
+  volume: svg('<path d="M4 10v4h3l4 3.5v-11L7 10Z"/><path d="M14.5 9.2a4 4 0 0 1 0 5.6"/>'),
+  battery: svg('<rect x="2.5" y="8" width="17" height="8" rx="2"/><path d="M21.5 11v2"/><rect x="4.5" y="10" width="12" height="4" rx="1" fill="currentColor" stroke="none"/>'),
+  home: svg('<path d="m4 11 8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1Z"/>'),
+  back: svg('<path d="m14 6-6 6 6 6"/>')
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const uid = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function fmt(ts) {
+  const d = new Date(ts), n = new Date();
+  if (d.toDateString() === n.toDateString()) return '今天 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  if (d.getFullYear() === n.getFullYear()) return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+}
+
+/* ============================================================
+   1. 数据
+   ============================================================ */
+const KEY = 'winStore.v1';
+const TYPE_META = {
+  note: { label: '文本便签', icon: 'note', color: '#f0a020' },
+  link: { label: '网页链接', icon: 'link', color: '#0a84ff' },
+  app: { label: '电脑应用', icon: 'apps', color: '#2563eb' },
+  file: { label: '任意文件', icon: 'file', color: '#0d9488' },
+  image: { label: '图片', icon: 'image', color: '#a855f7' },
+  code: { label: '代码片段', icon: 'code', color: '#16a34a' }
+};
+const TYPES = ['note', 'link', 'app', 'file', 'image', 'code'];
+const APPS = [
+  { id: 'store', name: '我的存储', icon: 'folder', color: '#0a84ff' }
+];
+
+let S = {
+  items: [],
+  settings: { wp: 'bloom', theme: 'light', view: 'grid' }
+};
+
+function seed() {
+  const now = Date.now();
+  S.items = [
+    {
+      id: uid(), type: 'note', name: '欢迎使用我的存储',
+      content: '这个网页就是一个 Windows 桌面：\n\n· 双击桌面图标打开应用\n· 拖动标题栏移动窗口，右下角可以缩放\n· 点「新建」把文字、链接、图片、代码、电脑应用存进来\n· 桌面上的「应用库」可以登记已装软件：填 exe 路径，点「启动」下载 .cmd 脚本，双击即可打开\n· 右上角按钮可以切换网格 / 列表视图\n\n所有内容只保存在你这台设备的浏览器里，不会上传到服务器。\n列表中的示例内容可以直接删掉。',
+      tags: ['使用说明'], color: 0, created: now - 7200000, updated: now - 3600000, deleted: false
+    },
+    {
+      id: uid(), type: 'link', name: '豆包',
+      content: 'https://www.doubao.com',
+      tags: ['常用'], color: 1, created: now - 5400000, updated: now - 5400000, deleted: false
+    },
+    {
+      id: uid(), type: 'app', name: '记事本',
+      content: 'C:\\Windows\\System32\\notepad.exe', args: '',
+      tags: ['示例'], color: 2, created: now - 4800000, updated: now - 4800000, deleted: false
+    },
+    {
+      id: uid(), type: 'code', name: '渐变按钮的 CSS',
+      content: '.btn {\n  background: linear-gradient(135deg, #3a86ff, #a24bff);\n  color: #fff;\n  border: 0;\n  border-radius: 8px;\n  padding: 10px 18px;\n}',
+      tags: ['CSS', '片段'], color: 2, created: now - 3000000, updated: now - 3000000, deleted: false
+    }
+  ];
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && Array.isArray(p.items)) {
+        S.items = p.items;
+        S.settings = Object.assign(S.settings, p.settings || {});
+        return;
+      }
+    }
+  } catch (e) { /* 忽略损坏数据 */ }
+  seed();
+  saveState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+    return true;
+  } catch (e) {
+    toast('浏览器存储空间不足，这次没能保存', 'warn');
+    return false;
+  }
+}
+
+/* 界面临时状态（不写入存储） */
+const ui = { filter: 'all', q: '', sort: 'updated', editing: null, edType: 'note', pendingImage: null, pendingFile: null, viewing: null };
+
+/* ============================================================
+   2. 存储应用渲染
+   ============================================================ */
+const NAVS = [
+  { key: 'all', label: '全部内容', icon: 'home' },
+  { key: 'note', label: '文本便签', icon: 'note' },
+  { key: 'link', label: '网页链接', icon: 'link' },
+  { key: 'app', label: '电脑应用', icon: 'apps' },
+  { key: 'file', label: '任意文件', icon: 'file' },
+  { key: 'image', label: '图片', icon: 'image' },
+  { key: 'code', label: '代码片段', icon: 'code' },
+  { key: 'trash', label: '回收站', icon: 'trash' }
+];
+
+function countOf(key) {
+  if (key === 'all') return S.items.filter(i => !i.deleted).length;
+  if (key === 'trash') return S.items.filter(i => i.deleted).length;
+  return S.items.filter(i => !i.deleted && i.type === key).length;
+}
+
+function renderSide() {
+  const main = NAVS.filter(n => n.key !== 'trash');
+  const trash = NAVS.filter(n => n.key === 'trash')[0];
+  $('#side').innerHTML =
+    main.map(n => navHTML(n)).join('') +
+    '<h4>其他</h4>' +
+    navHTML(trash);
+}
+function navHTML(n) {
+  return '<button class="nav' + (ui.filter === n.key ? ' on' : '') + '" data-filter="' + n.key + '">' +
+    I[n.icon] + '<span>' + n.label + '</span><span class="count">' + countOf(n.key) + '</span></button>';
+}
+
+function currentList() {
+  const q = ui.q.trim().toLowerCase();
+  let list = S.items.filter(it => {
+    if (ui.filter === 'trash') { if (!it.deleted) return false; }
+    else {
+      if (it.deleted) return false;
+      if (ui.filter !== 'all' && it.type !== ui.filter) return false;
+    }
+    if (!q) return true;
+    return (it.name + ' ' + (it.content || '') + ' ' + (it.tags || []).join(' ')).toLowerCase().indexOf(q) >= 0;
+  });
+  const by = ui.sort;
+  list.sort((a, b) => {
+    if (by === 'name') return String(a.name).localeCompare(String(b.name), 'zh');
+    if (by === 'created') return b.created - a.created;
+    return b.updated - a.updated;
+  });
+  return list;
+}
+
+function cardHTML(it) {
+  const t = TYPE_META[it.type] || TYPE_META.note;
+  const tags = (it.tags || []).slice(0, 4).map(x => '<span class="tag">' + esc(x) + '</span>').join('');
+  let body = '';
+  if (it.type === 'image') {
+    body = '<div class="thumb"><img src="' + it.content + '" alt="' + esc(it.name) + '"></div>';
+  } else if (it.type === 'file') {
+    body = '<div class="file-meta"><span class="ext-badge">' + esc((it.ext || 'FILE').toUpperCase()) + '</span><span>' + fmtSize(it.fileSize || 0) + '</span></div>';
+  } else if (it.type === 'link') {
+    body = '<div class="c-desc link">' + esc(it.content) + '</div>';
+  } else if (it.type === 'app') {
+    body = '<div class="c-desc path">' + esc(it.content) + '</div>';
+  } else {
+    body = '<div class="c-desc">' + esc((it.content || '').slice(0, 200)) + '</div>';
+  }
+  return '<article class="card" tabindex="0" data-id="' + it.id + '">' +
+    '<div class="c-top"><span class="c-ico" style="background:' + t.color + '">' + I[t.icon] + '</span>' +
+    '<span class="c-name">' + esc(it.name) + '</span></div>' +
+    body +
+    (tags ? '<div class="c-tags">' + tags + '</div>' : '') +
+    '<div class="c-foot"><span>' + (it.deleted ? '已删除' : t.label) + '</span><span class="dotsep"></span><span>' + fmt(it.updated) + '</span></div>' +
+    '</article>';
+}
+
+function emptyHTML() {
+  if (ui.filter === 'trash') {
+    return '<div class="empty">' + I.trash + '<strong>回收站是空的</strong><span>删除的内容会先放到这里，可以再恢复回去。</span></div>';
+  }
+  if (ui.q) {
+    return '<div class="empty">' + I.search + '<strong>没有找到匹配的内容</strong><span>换个关键词试试，或者清空搜索框。</span></div>';
+  }
+  if (ui.filter === 'file') {
+    return '<div class="empty">' + I.file + '<strong>还没有存过文件</strong><span>点右上角「新建」选「任意文件」，或者直接把文件拖到这个窗口里。任何格式都行：安装包、压缩包、视频、文档、exe…… 需要时在详情页点「下载」取回。</span></div>';
+  }
+  if (ui.filter === 'app') {
+    return '<div class="empty">' + I.apps + '<strong>还没有保存电脑应用</strong><span>点右上角「新建」并选「电脑应用」，填上软件名称和 exe 路径，例如 C:\\Windows\\System32\\notepad.exe。保存后点「启动」会下载一个 .cmd 脚本，双击就能打开这个程序。</span></div>';
+  }
+  return '<div class="empty">' + I.folder + '<strong>这里还没有东西</strong><span>点右上角「新建」，把文字、链接、图片、代码或者任意格式的文件存进来。</span></div>';
+}
+
+function renderCards() {
+  const list = currentList();
+  const box = $('#cards');
+  box.classList.toggle('list', S.settings.view === 'list');
+  box.innerHTML = list.length ? list.map(cardHTML).join('') : emptyHTML();
+  $('#btnView').innerHTML = S.settings.view === 'grid' ? I.list : I.grid;
+  $('#btnView').title = S.settings.view === 'grid' ? '切换为列表' : '切换为网格';
+}
+
+function renderStore() {
+  renderSide();
+  renderCards();
+}
+
+/* ============================================================
+   3. 详情与编辑器
+   ============================================================ */
+function openDetail(it) {
+  ui.viewing = it;
+  const t = TYPE_META[it.type] || TYPE_META.note;
+  $('#dTitle').textContent = it.name;
+  $('#dActions').innerHTML = it.deleted
+    ? '<button class="btn" data-act="restore">' + I.restore + '<span>恢复</span></button>' +
+      '<button class="btn danger" data-act="purge"><span>彻底删除</span></button>'
+    : (it.type === 'app' ? '<button class="btn primary" data-act="launch">' + I.play + '<span>启动</span></button>' : '') +
+      (it.type === 'file' ? '<button class="btn primary" data-act="download">' + I.download + '<span>下载</span></button>' : '') +
+      '<button class="btn" data-act="copy"><span>复制</span></button>' +
+      '<button class="btn" data-act="edit"><span>编辑</span></button>' +
+      '<button class="btn danger" data-act="del"><span>删除</span></button>';
+
+  let body = '<h2 class="detail-title">' + esc(it.name) + '</h2>' +
+    '<div class="detail-meta"><span class="tag" style="background:' + t.color + '22;color:' + t.color + '">' + t.label + '</span>' +
+    '<span>创建于 ' + fmt(it.created) + '</span><span>·</span><span>更新于 ' + fmt(it.updated) + '</span>' +
+    (it.tags && it.tags.length ? '<span>·</span><span>' + it.tags.map(x => '#' + esc(x)).join(' ') + '</span>' : '') +
+    '</div>';
+
+  if (it.type === 'file') {
+    body += '<div class="detail-link" style="justify-content:space-between;gap:12px">' + I.file +
+      '<span class="path" style="color:var(--text);flex:1">' + esc(it.name) + '</span>' +
+      '<span class="ext-badge">' + esc((it.ext || 'FILE').toUpperCase()) + '</span></div>' +
+      '<div class="detail-meta" style="margin-top:10px"><span>大小 ' + fmtSize(it.fileSize || 0) + '</span><span>·</span><span>' + esc(it.fileType || '未知类型') + '</span></div>' +
+      '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn primary" data-act="download">' + I.download + '<span>下载文件</span></button></div>' +
+      '<p class="hint" style="margin-top:14px">文件本体保存在浏览器的 IndexedDB 里，点「下载」可随时取回原文件；清理浏览器数据会一并删除。</p>';
+  } else if (it.type === 'image') {
+    body += '<img class="detail-img" src="' + it.content + '" alt="' + esc(it.name) + '">';
+  } else if (it.type === 'link') {
+    body += '<div class="detail-link">' + I.link + '<span>' + esc(it.content) + '</span></div>' +
+      '<div style="margin-top:12px"><button class="btn primary" data-act="open"><span>在新标签页打开</span></button></div>';
+  } else if (it.type === 'app') {
+    body += '<div class="detail-link"><span class="path" style="color:var(--text)">' + esc(it.content) + '</span></div>' +
+      (it.args ? '<p class="hint" style="margin:10px 0 0">启动参数：' + esc(it.args) + '</p>' : '') +
+      '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn primary" data-act="launch">' + I.play + '<span>启动这个程序</span></button>' +
+      '<button class="btn" data-act="copypath"><span>复制路径</span></button></div>' +
+      '<p class="hint" style="margin-top:14px">点「启动」会下载一个 .cmd 脚本，双击它就能打开程序；也可以「复制路径」后在 Win+R 的运行框里粘贴回车。浏览器出于安全限制不能直接运行 exe，首次运行脚本时 Windows 可能会让你确认一次。</p>';
+  } else if (it.type === 'code') {
+    body += '<pre class="detail-text code">' + esc(it.content) + '</pre>';
+  } else {
+    body += '<div class="detail-text">' + esc(it.content) + '</div>';
+  }
+  $('#dBody').innerHTML = body;
+  $('#detail').classList.add('on');
+}
+
+function renderTypes() {
+  $('#edTypes').innerHTML = TYPES.map(k => {
+    const t = TYPE_META[k];
+    return '<button data-type="' + k + '" class="' + (ui.edType === k ? 'on' : '') + '">' + I[t.icon] + '<span>' + t.label + '</span></button>';
+  }).join('');
+}
+
+function syncTypeFields(item) {
+  const t = ui.edType;
+  $('#grpContent').hidden = (t === 'link' || t === 'image' || t === 'app' || t === 'file');
+  $('#grpUrl').hidden = (t !== 'link');
+  $('#grpPath').hidden = (t !== 'app');
+  $('#grpArgs').hidden = (t !== 'app');
+  $('#grpImage').hidden = (t !== 'image');
+  $('#grpFile').hidden = (t !== 'file');
+  if (t === 'file') {
+    const cur = item && item.type === 'file' ? item : null;
+    $('#edFDrop').classList.toggle('has', !!ui.pendingFile || !!cur);
+    $('#edFTip').innerHTML = ui.pendingFile
+      ? '已选择：' + esc(ui.pendingFile.name) + '（' + fmtSize(ui.pendingFile.size) + '）· 点击可更换'
+      : (cur ? '当前文件：' + esc(cur.name) + '（' + fmtSize(cur.fileSize || 0) + '）· 点击可更换' : '点击选择任意格式的文件，或直接拖进来（支持多选）');
+    bindFileDrop();
+  }
+  if (t === 'image') {
+    const src = ui.pendingImage || (item && item.type === 'image' ? item.content : '');
+    const drop = $('#edDrop');
+    drop.classList.toggle('has', !!src);
+    drop.innerHTML = (src ? '<img src="' + src + '" alt="预览">' : '') +
+      '<input type="file" id="edFile" accept="image/*" hidden>' +
+      '<span class="drop-tip">' + (src ? '点击或拖入可以更换图片' : '点击选择，或把图片拖进来（不超过 1.2MB；更大的图请用「任意文件」）') + '</span>';
+    bindFileInput();
+  }
+}
+
+function openEditor(item, presetType) {
+  ui.editing = item || null;
+  ui.edType = item ? item.type : (presetType || 'note');
+  ui.pendingImage = null;
+  ui.pendingFile = null;
+  $('#eTitle').textContent = item ? '编辑内容' : '新建内容';
+  $('#edName').value = item ? item.name : '';
+  $('#edContent').value = item && (item.type === 'note' || item.type === 'code') ? item.content : '';
+  $('#edUrl').value = item && item.type === 'link' ? item.content : '';
+  $('#edPath').value = item && item.type === 'app' ? item.content : '';
+  $('#edArgs').value = item && item.args ? item.args : '';
+  $('#edTags').value = item && item.tags ? item.tags.join(', ') : '';
+  renderTypes();
+  syncTypeFields(item);
+  $('#editor').classList.add('on');
+  setTimeout(() => { if (!item) $('#edName').focus(); }, 80);
+}
+
+function parseTags() {
+  return $('#edTags').value.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean).slice(0, 6);
+}
+
+/* ---------- 文件本体：IndexedDB ---------- */
+const IDB_NAME = 'winStoreFiles', IDB_STORE = 'files';
+let idbPromise = null;
+function idbOpen() {
+  if (idbPromise) return idbPromise;
+  idbPromise = new Promise((res, rej) => {
+    if (!window.indexedDB) { rej(new Error('浏览器不支持 IndexedDB')); return; }
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error || new Error('打开数据库失败'));
+  });
+  return idbPromise;
+}
+async function idbPut(key, blob) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(blob, key);
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => rej(tx.error || new Error('写入失败'));
+    tx.onabort = () => rej(tx.error || new Error('写入被中止'));
+  });
+}
+async function idbGet(key) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const r = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(key);
+    r.onsuccess = () => res(r.result || null);
+    r.onerror = () => rej(r.error || new Error('读取失败'));
+  });
+}
+async function idbDel(key) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).delete(key);
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => rej(tx.error || new Error('删除失败'));
+  });
+}
+function extOf(name) {
+  const m = /\.([A-Za-z0-9]{1,10})$/.exec(name || '');
+  return m ? m[1].toLowerCase() : '';
+}
+function fmtSize(n) {
+  n = Number(n) || 0;
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+  if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+  return (n / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+}
+function fileItem(f, id) {
+  return {
+    id, type: 'file', name: (f.name || '未命名文件').slice(0, 80), content: '',
+    fileKey: id, fileSize: f.size || 0, fileType: f.type || '', ext: extOf(f.name),
+    tags: [], args: '', color: S.items.length % 6,
+    created: Date.now(), updated: Date.now(), deleted: false
+  };
+}
+async function addFiles(files) {
+  const arr = Array.prototype.slice.call(files || []).filter(Boolean);
+  if (!arr.length) return 0;
+  let ok = 0, fail = 0;
+  for (const f of arr) {
+    const id = uid();
+    try { await idbPut(id, f); }
+    catch (e) { fail++; continue; }
+    S.items.unshift(fileItem(f, id));
+    ok++;
+  }
+  if (ok) {
+    if (!saveState()) return 0;
+    if (ui.filter !== 'all' && ui.filter !== 'file') ui.filter = 'file';
+    renderStore();
+    toast(ok === 1 ? '文件已存进我的存储' : '已保存 ' + ok + ' 个文件', 'ok');
+  }
+  if (fail) toast(fail + ' 个文件没存进去，可能超出浏览器容量', 'warn');
+  return ok;
+}
+
+async function saveEditor() {
+  const type = ui.edType;
+  const name = $('#edName').value.trim();
+  let content = '';
+  if (type === 'link') content = $('#edUrl').value.trim();
+  else if (type === 'app') content = $('#edPath').value.trim();
+  else if (type === 'image') content = ui.pendingImage || (ui.editing && ui.editing.type === 'image' ? ui.editing.content : '');
+  else content = $('#edContent').value;
+  const args = type === 'app' ? $('#edArgs').value.trim() : '';
+
+  if (type === 'file') {
+    const pending = ui.pendingFile;
+    const keep = ui.editing && ui.editing.type === 'file' ? ui.editing : null;
+    if (!pending && !keep) { toast('请先选择一个文件', 'warn'); return; }
+    if (!name) { toast('先给它起个标题', 'warn'); $('#edName').focus(); return; }
+    if (keep) {
+      keep.name = name; keep.tags = parseTags(); keep.updated = Date.now();
+      keep.type = 'file';
+      if (pending) {
+        try { await idbPut(keep.id, pending); }
+        catch (e) { toast('文件没能写进去：' + (e.message || '容量不足'), 'warn'); return; }
+        keep.fileSize = pending.size; keep.fileType = pending.type || '';
+        keep.ext = extOf(pending.name); keep.fileKey = keep.id;
+      }
+      if (!saveState()) return;
+      toast('已保存修改', 'ok');
+    } else {
+      const id = uid();
+      try { await idbPut(id, pending); }
+      catch (e) { toast('文件没能写进去：' + (e.message || '容量不足'), 'warn'); return; }
+      S.items.unshift(fileItem(pending, id));
+      S.items[0].name = name; S.items[0].tags = parseTags();
+      if (!saveState()) return;
+      toast('文件已存进我的存储', 'ok');
+    }
+    $('#editor').classList.remove('on');
+    ui.editing = null;
+    renderStore();
+    return;
+  }
+
+  if (!name) { toast('先给它起个标题', 'warn'); $('#edName').focus(); return; }
+  if (!content || !String(content).trim()) {
+    toast(type === 'image' ? '请先选择一张图片' : (type === 'link' ? '请填写链接地址' : (type === 'app' ? '请填写程序路径，例如 C:\\Windows\\System32\\notepad.exe' : '内容不能为空')), 'warn');
+    return;
+  }
+  if (type === 'link' && !/^https?:\/\//i.test(content)) content = 'https://' + content;
+
+  if (ui.editing) {
+    const it = ui.editing;
+    it.name = name; it.type = type; it.content = content; it.tags = parseTags();
+    it.args = args; it.updated = Date.now();
+    if (!saveState()) return;
+    toast('已保存修改', 'ok');
+  } else {
+    const it = {
+      id: uid(), type, name, content, tags: parseTags(), args: args,
+      color: S.items.length % 6, created: Date.now(), updated: Date.now(), deleted: false
+    };
+    S.items.unshift(it);
+    if (!saveState()) return;
+    toast(type === 'app' ? '应用已保存，点开可一键启动' : '已存进我的存储', 'ok');
+  }
+  $('#editor').classList.remove('on');
+  ui.editing = null;
+  renderStore();
+}
+
+function readImage(file) {
+  if (!file || !/^image\//.test(file.type)) { toast('请选择图片文件', 'warn'); return; }
+  if (file.size > 1.2 * 1024 * 1024) { toast('图片太大了，请选小于 1.2MB 的图', 'warn'); return; }
+  const r = new FileReader();
+  r.onload = () => { ui.pendingImage = r.result; syncTypeFields(null); };
+  r.readAsDataURL(file);
+}
+
+function bindFileInput() {
+  const f = $('#edFile');
+  const drop = $('#edDrop');
+  if (!f || !drop) return;
+  f.addEventListener('change', () => {
+    const file = f.files && f.files[0];
+    if (file) readImage(file);
+  });
+  f.addEventListener('click', e => e.stopPropagation());
+  if (drop.dataset.bound) return;
+  drop.dataset.bound = '1';
+  drop.addEventListener('click', e => {
+    if (e.target.closest('input')) return;
+    const inp = $('#edFile');
+    if (inp) inp.click();
+  });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor = 'var(--accent)'; });
+  drop.addEventListener('dragleave', () => { drop.style.borderColor = ''; });
+  drop.addEventListener('drop', e => {
+    e.preventDefault();
+    drop.style.borderColor = '';
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) readImage(file);
+  });
+}
+
+function handlePickedFiles(files) {
+  const arr = Array.prototype.slice.call(files || []).filter(Boolean);
+  if (!arr.length) return;
+  if (arr.length > 1) {
+    $('#editor').classList.remove('on');
+    ui.editing = null;
+    addFiles(arr);
+    return;
+  }
+  const f = arr[0];
+  ui.pendingFile = f;
+  const nameInput = $('#edName');
+  if (!nameInput.value.trim()) nameInput.value = f.name.slice(0, 60);
+  syncTypeFields(ui.editing);
+}
+
+function bindFileDrop() {
+  const inp = $('#edFInput'), drop = $('#edFDrop');
+  if (!inp || !drop) return;
+  if (!inp.dataset.bound) {
+    inp.dataset.bound = '1';
+    inp.addEventListener('click', e => e.stopPropagation());
+    inp.addEventListener('change', () => { handlePickedFiles(inp.files); inp.value = ''; });
+  }
+  if (drop.dataset.bound) return;
+  drop.dataset.bound = '1';
+  drop.addEventListener('click', e => {
+    if (e.target.closest('input')) return;
+    $('#edFInput').click();
+  });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    handlePickedFiles(e.dataTransfer && e.dataTransfer.files);
+  });
+}
+
+async function downloadItem(it) {
+  try {
+    const blob = await idbGet(it.fileKey || it.id);
+    if (!blob) { toast('本地找不到这个文件，可能已被清理', 'warn'); return; }
+    let fname = it.name || 'file';
+    if (it.ext && !/\.[A-Za-z0-9]{1,10}$/.test(fname)) fname += '.' + it.ext;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 8000);
+    toast('开始下载', 'ok');
+  } catch (e) {
+    toast('下载失败：' + (e && e.message ? e.message : '未知错误'), 'warn');
+  }
+}
+
+/* ============================================================
+   5. 外观（无设置界面，沿用已保存的偏好）
+   ============================================================ */
+function applyTheme() {
+  document.documentElement.dataset.theme = S.settings.theme === 'dark' ? 'dark' : 'light';
+}
+function applyWallpaper() {
+  $('#wallpaper').dataset.wp = S.settings.wp;
+}
+
+/* ============================================================
+   6. 窗口管理
+   ============================================================ */
+const WM = {
+  store: { el: $('#win-store'), placed: false, active: false, size: [940, 610] }
+};
+let zTop = 20;
+
+function place(el, w, h, x, y) {
+  const vw = innerWidth, vh = innerHeight;
+  w = Math.min(w, vw - 24); h = Math.min(h, vh - 90);
+  let left = x == null ? (vw - w) / 2 : x;
+  let top = y == null ? Math.max(16, (vh - h) / 2 - 24) : y;
+  left = clamp(left, 8, Math.max(8, vw - w - 8));
+  top = clamp(top, 8, Math.max(8, vh - h - 64));
+  Object.assign(el.style, { width: w + 'px', height: h + 'px', left: left + 'px', top: top + 'px' });
+}
+
+function focusWin(id) {
+  const w = WM[id];
+  if (!w) return;
+  if (zTop > 860) {
+    zTop = 20;
+    Object.keys(WM).forEach(k => { WM[k].el.style.zIndex = ++zTop; });
+  }
+  Object.keys(WM).forEach(k => WM[k].active = false);
+  w.active = true;
+  w.el.style.zIndex = ++zTop;
+  renderTasks();
+}
+
+function openWin(id) {
+  const w = WM[id];
+  if (!w) return;
+  if (!w.placed) {
+    const [pw, ph] = w.size;
+    if (id === 'store') place(w.el, pw, ph);
+    else place(w.el, pw, ph, Math.max(24, innerWidth * 0.24), 74);
+    w.placed = true;
+  }
+  w.el.classList.add('is-open');
+  w.el.classList.remove('is-min');
+  if (w.el.classList.contains('is-max')) {
+    w.el.style.left = '8px'; w.el.style.top = '8px';
+    w.el.style.width = (innerWidth - 16) + 'px'; w.el.style.height = (innerHeight - 72) + 'px';
+  }
+  focusWin(id);
+}
+
+function closeWin(id) {
+  const w = WM[id];
+  const el = w.el;
+  if (el.classList.contains('is-max')) {
+    el.classList.remove('is-max');
+    try {
+      const r = JSON.parse(el.dataset.rect || '{}');
+      if (r.w) Object.assign(el.style, { left: r.l + 'px', top: r.t + 'px', width: r.w + 'px', height: r.h + 'px' });
+    } catch (e) {}
+    const btn = el.querySelector('[data-act="max"]');
+    if (btn) { btn.innerHTML = I.max; btn.title = '最大化'; }
+  }
+  el.classList.remove('is-open');
+  w.active = false;
+  if (id === 'store') { $('#detail').classList.remove('on'); $('#editor').classList.remove('on'); }
+  renderTasks();
+}
+
+function minWin(id) {
+  WM[id].el.classList.add('is-min');
+  WM[id].active = false;
+  renderTasks();
+}
+
+function toggleMax(id) {
+  const el = WM[id].el;
+  if (el.classList.contains('is-max')) {
+    el.classList.remove('is-max');
+    try {
+      const r = JSON.parse(el.dataset.rect || '{}');
+      if (r.w) Object.assign(el.style, { left: r.l + 'px', top: r.t + 'px', width: r.w + 'px', height: r.h + 'px' });
+    } catch (e) {}
+    const btn = el.querySelector('[data-act="max"]');
+    if (btn) { btn.innerHTML = I.max; btn.title = '最大化'; }
+  } else {
+    el.dataset.rect = JSON.stringify({ l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+    el.classList.add('is-max');
+    Object.assign(el.style, { left: '8px', top: '8px', width: (innerWidth - 16) + 'px', height: (innerHeight - 72) + 'px' });
+    const btn = el.querySelector('[data-act="max"]');
+    if (btn) { btn.innerHTML = I.restore; btn.title = '还原'; }
+  }
+  focusWin(id);
+}
+
+function renderTasks() {
+  $$('#tbApps .tb-app').forEach(btn => {
+    const id = btn.dataset.win, w = WM[id];
+    const open = w.el.classList.contains('is-open') && !w.el.classList.contains('is-min');
+    btn.classList.toggle('on', open);
+    btn.classList.toggle('active', w.active && open);
+    btn.title = w.active ? '最小化' : '打开';
+  });
+}
+
+/* 拖动窗口 */
+$$('.win').forEach(el => {
+  const bar = el.querySelector('.titlebar');
+  let drag = false, sx = 0, sy = 0, ol = 0, ot = 0;
+  bar.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 || ev.target.closest('.wctl')) return;
+    const id = el.id.replace('win-', '');
+    focusWin(id);
+    if (el.classList.contains('is-max')) return;
+    drag = true; sx = ev.clientX; sy = ev.clientY; ol = el.offsetLeft; ot = el.offsetTop;
+    bar.setPointerCapture(ev.pointerId);
+  });
+  bar.addEventListener('pointermove', ev => {
+    if (!drag) return;
+    el.style.left = clamp(ol + ev.clientX - sx, -el.offsetWidth + 90, innerWidth - 90) + 'px';
+    el.style.top = clamp(ot + ev.clientY - sy, 0, innerHeight - 60) + 'px';
+  });
+  bar.addEventListener('pointerup', () => { drag = false; });
+  bar.addEventListener('pointercancel', () => { drag = false; });
+  bar.addEventListener('dblclick', ev => {
+    if (ev.target.closest('.wctl')) return;
+    toggleMax(el.id.replace('win-', ''));
+  });
+});
+
+/* 缩放窗口 */
+$$('.resizer').forEach(r => {
+  const el = r.closest('.win');
+  let on = false, sx = 0, sy = 0, sw = 0, sh = 0;
+  r.addEventListener('pointerdown', ev => {
+    if (el.classList.contains('is-max')) return;
+    on = true; sx = ev.clientX; sy = ev.clientY; sw = el.offsetWidth; sh = el.offsetHeight;
+    r.setPointerCapture(ev.pointerId); ev.preventDefault();
+  });
+  r.addEventListener('pointermove', ev => {
+    if (!on) return;
+    el.style.width = Math.max(360, sw + ev.clientX - sx) + 'px';
+    el.style.height = Math.max(250, sh + ev.clientY - sy) + 'px';
+  });
+  r.addEventListener('pointerup', () => { on = false; });
+  r.addEventListener('pointercancel', () => { on = false; });
+});
+
+/* 窗口按钮 */
+$$('.wctl button').forEach(b => {
+  b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const el = b.closest('.win');
+    const id = el.id.replace('win-', '');
+    const act = b.dataset.act;
+    if (act === 'min') minWin(id);
+    else if (act === 'max') toggleMax(id);
+    else closeWin(id);
+  });
+});
+
+/* ============================================================
+   7. 桌面图标 / 任务栏 / 开始菜单
+   ============================================================ */
+function renderDesktop() {
+  $('#deskIcons').innerHTML = APPS.map(a =>
+    '<div class="dicon" tabindex="0" data-win="' + a.id + '">' +
+    '<span class="tile" style="background:' + a.color + '">' + I[a.icon] + '</span>' +
+    '<span class="lbl">' + a.name + '</span></div>'
+  ).join('');
+}
+
+function renderTaskbar() {
+  $('#tbApps').innerHTML = APPS.map(a =>
+    '<button class="tb-app" data-win="' + a.id + '" title="' + a.name + '">' +
+    '<span class="tile" style="background:' + a.color + '">' + I[a.icon] + '</span>' +
+    '<span class="dot"></span></button>'
+  ).join('');
+  $$('#tbApps .tb-app').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.win;
+      closeStart();
+      if (!WM[id].el.classList.contains('is-open')) openWin(id);
+      else if (WM[id].el.classList.contains('is-min')) { WM[id].el.classList.remove('is-min'); focusWin(id); }
+      else if (WM[id].active) minWin(id);
+      else focusWin(id);
+    });
+  });
+}
+
+function renderTiles(filter) {
+  const q = (filter || '').trim().toLowerCase();
+  const apps = APPS.filter(a => !q || a.name.toLowerCase().indexOf(q) >= 0 || a.id.indexOf(q) >= 0);
+  $('#tiles').innerHTML = apps.length ? apps.map(a =>
+    '<button class="tile-btn" data-win="' + a.id + '">' +
+    '<span class="tile" style="background:' + a.color + '">' + I[a.icon] + '</span>' +
+    '<span>' + a.name + '</span></button>'
+  ).join('') : '<div class="empty" style="grid-column:1/-1;padding:20px">' + I.search + '<span>没有匹配的应用</span></div>';
+  $$('#tiles .tile-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      closeStart();
+      runDesk(btn.dataset.win);
+    });
+  });
+}
+
+let startOpen = false;
+function openStart() {
+  startOpen = true;
+  $('#start').classList.add('on');
+  renderTiles($('#sQ').value);
+  setTimeout(() => $('#sQ').focus(), 60);
+}
+function closeStart() {
+  startOpen = false;
+  $('#start').classList.remove('on');
+  $('#sQ').value = '';
+}
+function toggleStart() { startOpen ? closeStart() : openStart(); }
+
+/* ============================================================
+   8. 时钟 / 托盘 / 菜单 / 提示 / 对话框
+   ============================================================ */
+function tick() {
+  const d = new Date();
+  $('#clockTime').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  $('#clockDate').textContent = d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+}
+
+let toastTimer = null;
+function toast(msg, kind) {
+  const t = $('#toast');
+  t.innerHTML = (kind === 'warn' ? I.close : I.check) + '<span>' + esc(msg) + '</span>';
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+function ask(title, msg, okText) {
+  return new Promise(resolve => {
+    $('#dlgTitle').textContent = title;
+    $('#dlgMsg').textContent = msg;
+    $('#dlgOk').querySelector('span').textContent = okText || '确定';
+    const ov = $('#overlay');
+    ov.classList.add('on');
+    const done = v => {
+      ov.classList.remove('on');
+      $('#dlgOk').onclick = null;
+      $('#dlgCancel').onclick = null;
+      ov.onclick = null;
+      resolve(v);
+    };
+    $('#dlgOk').onclick = () => done(true);
+    $('#dlgCancel').onclick = () => done(false);
+    ov.onclick = e => { if (e.target === ov) done(false); };
+  });
+}
+
+function closeCtx() { $('#ctx').classList.remove('on'); }
+
+function showCtx(x, y, items) {
+  const box = $('#ctx');
+  box.innerHTML = items.map(it => it.sep
+    ? '<hr>'
+    : '<button data-i="' + it.i + '">' + (it.icon ? I[it.icon] : '') + '<span>' + it.label + '</span></button>'
+  ).join('');
+  box.classList.add('on');
+  const r = box.getBoundingClientRect();
+  box.style.left = clamp(x, 6, innerWidth - r.width - 6) + 'px';
+  box.style.top = clamp(y, 6, innerHeight - r.height - 6) + 'px';
+  box.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      const it = items[Number(b.dataset.i)];
+      closeCtx();
+      if (it && it.run) it.run();
+    });
+  });
+}
+
+/* ============================================================
+   9. 事件绑定
+   ============================================================ */
+/* 导航与工具条 */
+$('#side').addEventListener('click', e => {
+  const n = e.target.closest('[data-filter]');
+  if (!n) return;
+  ui.filter = n.dataset.filter;
+  renderStore();
+});
+
+$('#q').addEventListener('input', () => { ui.q = $('#q').value; renderCards(); });
+$('#sort').addEventListener('change', () => { ui.sort = $('#sort').value; renderCards(); });
+$('#btnView').addEventListener('click', () => {
+  S.settings.view = S.settings.view === 'grid' ? 'list' : 'grid';
+  saveState();
+  renderCards();
+});
+$('#btnNew').addEventListener('click', () => {
+  const preset = (ui.filter !== 'all' && ui.filter !== 'trash') ? ui.filter : 'note';
+  openEditor(null, preset);
+});
+
+/* 把文件拖到存储窗口里直接存入 */
+(function bindWindowDrop() {
+  const win = $('#win-store');
+  if (!win) return;
+  let depth = 0;
+  const hasFiles = e => !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') > -1);
+  win.addEventListener('dragenter', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth++;
+    win.classList.add('drop-file');
+  });
+  win.addEventListener('dragover', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  win.addEventListener('dragleave', e => {
+    if (!hasFiles(e)) return;
+    depth = Math.max(0, depth - 1);
+    if (!depth) win.classList.remove('drop-file');
+  });
+  win.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth = 0;
+    win.classList.remove('drop-file');
+    if (win.contains(e.target) && e.target.closest && e.target.closest('#editor')) return;
+    addFiles(e.dataTransfer.files);
+  });
+})();
+
+/* 卡片交互 */
+$('#cards').addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const it = S.items.find(x => x.id === card.dataset.id);
+  if (it) openDetail(it);
+});
+$('#cards').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('.card');
+  if (!card) return;
+  e.preventDefault();
+  const it = S.items.find(x => x.id === card.dataset.id);
+  if (it) openDetail(it);
+});
+
+/* 抽屉关闭 */
+$$('[data-close]').forEach(b => {
+  b.addEventListener('click', () => {
+    $('#' + b.dataset.close).classList.remove('on');
+    if (b.dataset.close === 'editor') ui.editing = null;
+  });
+});
+
+/* 编辑类型切换 */
+$('#edTypes').addEventListener('click', e => {
+  const b = e.target.closest('[data-type]');
+  if (!b) return;
+  ui.edType = b.dataset.type;
+  renderTypes();
+  syncTypeFields(ui.editing);
+});
+$('#edSave').addEventListener('click', saveEditor);
+$('#edName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveEditor(); } });
+
+/* 详情操作 */
+$('#dActions').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  const it = ui.viewing;
+  if (!b || !it) return;
+  const act = b.dataset.act;
+  if (act === 'copy') {
+    copyText(it.type === 'file' ? it.name : it.content);
+  } else if (act === 'download') {
+    downloadItem(it);
+  } else if (act === 'edit') {
+    $('#detail').classList.remove('on');
+    openEditor(it);
+  } else if (act === 'del') {
+    it.deleted = true; it.updated = Date.now();
+    saveState(); renderStore(); $('#detail').classList.remove('on');
+    toast('已移到回收站', 'ok');
+  } else if (act === 'restore') {
+    it.deleted = false; it.updated = Date.now();
+    saveState(); renderStore(); $('#detail').classList.remove('on');
+    toast('已恢复', 'ok');
+  } else if (act === 'purge') {
+    const ok = await ask('彻底删除', '「' + it.name + '」将被永久删除，无法恢复。', '删除');
+    if (!ok) return;
+    if (it.type === 'file' && it.fileKey) idbDel(it.fileKey).catch(() => {});
+    S.items = S.items.filter(x => x.id !== it.id);
+    saveState(); renderStore(); $('#detail').classList.remove('on');
+    toast('已彻底删除', 'ok');
+  } else if (act === 'open') {
+    window.open(it.content, '_blank', 'noopener');
+  } else if (act === 'launch') {
+    launchApp(it);
+  } else if (act === 'copypath') {
+    copyText(it.content);
+  }
+});
+$('#dBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || !ui.viewing) return;
+  const act = b.dataset.act;
+  if (act === 'open') window.open(ui.viewing.content, '_blank', 'noopener');
+  else if (act === 'launch') launchApp(ui.viewing);
+  else if (act === 'download') downloadItem(ui.viewing);
+  else if (act === 'copypath') copyText(ui.viewing.content);
+});
+
+function sanitizeName(s) {
+  return String(s || '应用').replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+}
+
+function downloadText(text, filename, mime) {
+  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function launchApp(it) {
+  if (!it || !it.content) { toast('这个应用还没有填写程序路径', 'warn'); return; }
+  const args = (it.args || '').trim();
+  const script = [
+    '@echo off',
+    'chcp 65001 >nul',
+    'start "" "' + it.content + '"' + (args ? ' ' + args : ''),
+    'exit'
+  ].join('\r\n');
+  downloadText(script, '启动-' + sanitizeName(it.name) + '.cmd', 'application/octet-stream');
+  toast('已生成启动脚本，双击运行即可打开「' + it.name + '」', 'ok');
+}
+
+function copyText(text) {
+  const done = () => toast('已复制到剪贴板', 'ok');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { toast('复制失败，请手动选择文字', 'warn'); }
+  ta.remove();
+}
+
+/* 窗口初始化图标 */
+$('#storeTico').innerHTML = I.folder;
+$('#searchIco').innerHTML = I.search;
+$('#sSearchIco').innerHTML = I.search;
+$('#btnStart').innerHTML = '<svg viewBox="0 0 24 24"><rect x="1" y="1" width="10" height="10" fill="#f25022"/><rect x="13" y="1" width="10" height="10" fill="#7fba00"/><rect x="1" y="13" width="10" height="10" fill="#00a4ef"/><rect x="13" y="13" width="10" height="10" fill="#ffb900"/></svg>';
+$('#btnPower').innerHTML = I.power;
+$('#trayIcons').innerHTML = I.wifi + I.volume + I.battery;
+$$('.d-head button.icon-btn[data-close]').forEach(b => { b.innerHTML = I.back; b.title = '返回'; });
+$$('.wctl button').forEach(b => {
+  if (!b.innerHTML.trim()) {
+    b.innerHTML = b.dataset.act === 'min' ? I.min : (b.dataset.act === 'max' ? I.max : I.close);
+  }
+});
+
+/* 桌面图标事件 */
+$('#deskIcons').addEventListener('click', e => {
+  const d = e.target.closest('.dicon');
+  $$('.dicon').forEach(x => x.classList.remove('sel'));
+  if (d) d.classList.add('sel');
+});
+$('#deskIcons').addEventListener('dblclick', e => {
+  const d = e.target.closest('.dicon');
+  if (d) runDesk(d.dataset.win);
+});
+$('#deskIcons').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const d = e.target.closest('.dicon');
+  if (d) runDesk(d.dataset.win);
+});
+function runDesk(id) {
+  if (id === 'trash') { ui.filter = 'trash'; openWin('store'); renderStore(); }
+  else if (id === 'apps') { ui.filter = 'app'; openWin('store'); renderStore(); }
+  else openWin(id);
+}
+
+/* 开始菜单 */
+$('#btnStart').addEventListener('click', e => { e.stopPropagation(); toggleStart(); });
+$('#start').addEventListener('click', e => e.stopPropagation());
+$('#sQ').addEventListener('input', () => renderTiles($('#sQ').value));
+$('#sAll').addEventListener('click', () => { $('#sQ').value = ''; renderTiles(''); $('#sQ').focus(); });
+$('#btnPower').addEventListener('click', () => { closeStart(); toast('演示界面：这里不会真的关机', 'warn'); });
+
+/* 点击空白关闭菜单 */
+document.addEventListener('click', e => {
+  if (!e.target.closest('#start') && !e.target.closest('#btnStart')) closeStart();
+  if (!e.target.closest('#ctx')) closeCtx();
+  if (!e.target.closest('.dicon')) $$('.dicon').forEach(x => x.classList.remove('sel'));
+});
+
+/* 右键菜单 */
+$('#desktop').addEventListener('contextmenu', e => {
+  if (e.target.closest('.win') || e.target.closest('.taskbar') || e.target.closest('#start')) return;
+  e.preventDefault();
+  const dicon = e.target.closest('.dicon');
+  if (dicon) {
+    showCtx(e.clientX, e.clientY, [
+      { i: 0, label: '打开', icon: 'folder', run: () => runDesk(dicon.dataset.win) },
+      { i: 1, sep: true },
+      { i: 2, label: '在存储中查看', icon: 'search', run: () => { openWin('store'); ui.filter = 'all'; renderStore(); } }
+    ]);
+    return;
+  }
+  showCtx(e.clientX, e.clientY, [
+    { i: 0, label: '新建内容', icon: 'plus', run: () => { openWin('store'); openEditor(null, 'note'); } },
+    { i: 1, label: '新建电脑应用', icon: 'apps', run: () => { openWin('store'); ui.filter = 'app'; renderStore(); openEditor(null, 'app'); } },
+    { i: 2, label: '存储文件…', icon: 'file', run: () => { openWin('store'); ui.filter = 'file'; renderStore(); openEditor(null, 'file'); } },
+    { i: 3, sep: true },
+    { i: 4, label: '刷新', icon: 'restore', run: () => { renderStore(); tick(); toast('已刷新', 'ok'); } }
+  ]);
+});
+
+/* 键盘 */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeStart(); closeCtx();
+    $('#detail').classList.remove('on');
+    $('#editor').classList.remove('on');
+    if ($('#overlay').classList.contains('on')) $('#dlgCancel').click();
+  }
+});
+
+/* 视口变化 */
+let rzTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(rzTimer);
+  rzTimer = setTimeout(() => {
+    Object.keys(WM).forEach(id => {
+      const el = WM[id].el;
+      if (!WM[id].placed) return;
+      if (el.classList.contains('is-max')) {
+        el.style.width = (innerWidth - 16) + 'px';
+        el.style.height = (innerHeight - 72) + 'px';
+      } else {
+        el.style.left = clamp(el.offsetLeft, -el.offsetWidth + 90, innerWidth - 90) + 'px';
+        el.style.top = clamp(el.offsetTop, 0, innerHeight - 60) + 'px';
+      }
+    });
+  }, 120);
+});
+
+/* ============================================================
+   8. 登录锁屏（本机用户名 + 密码）
+   ============================================================ */
+/* 固定账号：只有 AK 能登录。密码不存明文，只存加盐 SHA-256。
+   以后想换密码：在浏览器控制台执行 await hashPass('新密码', ACCOUNT.salt)，把返回的串替换下面的 sha；
+   fnv 是极端环境下没有 crypto.subtle 时的备用值，可留空。 */
+const ACCOUNT = {
+  user: 'AK',
+  salt: 'ak-7f3c9d21',
+  sha: '56912cba289df8051a7789cb8f36b98bed03c81d301a4b0b90039104c9a9b4a9',
+  fnv: 'fea06aef86578665c'
+};
+
+async function hashPass(pass, salt) {
+  const bytes = new TextEncoder().encode(salt + '::' + pass);
+  if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {}
+  }
+  let h1 = 2166136261, h2 = 5381;
+  for (let i = 0; i < bytes.length; i++) {
+    h1 = Math.imul(h1 ^ bytes[i], 16777619);
+    h2 = (Math.imul(h2, 33) + bytes[i]) | 0;
+  }
+  return 'f' + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+}
+function applyUserLabel(name) {
+  const n = name || ACCOUNT.user;
+  $('#userLabel').textContent = n;
+  $('#userAvatar').textContent = n.slice(0, 1).toUpperCase();
+}
+function lockShake() {
+  const box = document.querySelector('#lock .lock-box');
+  box.classList.remove('shake');
+  void box.offsetWidth;
+  box.classList.add('shake');
+}
+function showLock() {
+  $('#lock').classList.add('on');
+  $('#lockErr').textContent = '';
+  $('#lockPass').value = '';
+  $('#lockName').textContent = ACCOUNT.user;
+  $('#lockAvatar').textContent = ACCOUNT.user.slice(0, 1).toUpperCase();
+  setTimeout(() => { const el = $('#lockPass'); if (el) el.focus(); }, 80);
+}
+function unlockApp() {
+  $('#lock').classList.remove('on');
+  $('#lockPass').value = '';
+  $('#lockErr').textContent = '';
+  toast('已登录', 'ok');
+}
+$('#lockForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#lockErr');
+  const pass = $('#lockPass').value;
+  if (!pass) { err.textContent = '请输入密码'; lockShake(); return; }
+  let hash = '';
+  try { hash = await hashPass(pass, ACCOUNT.salt); } catch (e2) { hash = ''; }
+  if (hash !== ACCOUNT.sha && hash !== ACCOUNT.fnv) { err.textContent = '密码不正确'; lockShake(); return; }
+  unlockApp();
+});
+$('#btnUser').addEventListener('click', () => {
+  closeStart();
+  showLock();
+});
+
+/* 启动 */
+function boot() {
+  loadState();
+  applyTheme();
+  applyWallpaper();
+  applyUserLabel(ACCOUNT.user);
+  renderDesktop();
+  renderTaskbar();
+  renderStore();
+  renderTiles('');
+  bindFileInput();
+  $('#edFIco').innerHTML = I.file;
+  $('#userLock').innerHTML = I.lock;
+  tick();
+  setInterval(tick, 10000);
+  $('#sort').value = S.settings.sort || 'updated';
+
+  setTimeout(() => openWin('store'), 260);
+  setTimeout(() => {
+    const b = $('#boot');
+    if (b) { b.classList.add('gone'); setTimeout(() => b.remove(), 600); }
+    showLock();
+  }, 1250);
+}
+$('#boot').addEventListener('click', () => {
+  const b = $('#boot');
+  b.classList.add('gone');
+  setTimeout(() => b.remove(), 500);
+  showLock();
+});
+boot();
+</script>
+</body>
+</html>
